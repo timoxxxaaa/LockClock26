@@ -1,0 +1,9 @@
+Package: com.timofey.lockclock26
+Name: LockClock26
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: iOS 26 style lockscreen clock for iOS 9
+Maintainer: Timofey
+Author: Timofey
+Section: Tweaks
+Depends: mobilesubstrate
