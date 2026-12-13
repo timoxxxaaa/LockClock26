@@ -1,0 +1,28 @@
+name: Build LockClock26
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Theos
+        uses: theos/setup-theos@v1
+        with:
+          sdks: 'iPhoneOS9.3.sdk'
+
+      - name: Build DEB package
+        run: |
+          make package FINALPACKAGE=1
+
+      - name: Upload DEB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LockClock26-deb
+          path: packages/*.deb
