@@ -15,7 +15,7 @@ jobs:
       - name: Install Theos
         run: |
           export THEOS=$HOME/theos
-          CI=1 bash -c "$(curl -fsSL https://raw.githubusercontent.com/theos/theos/master/bin/install-theos)"
+          CI=1 bash -c "$(curl -fsSL https://raw.githubusercontent.com/theos/theos/master/bin/install-theos | sed '/apt install -y build-essential/s/ libxml2/ libxml2-dev/')"
 
       - name: Build DEB package
         env:
