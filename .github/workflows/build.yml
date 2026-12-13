@@ -12,12 +12,14 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Setup Theos
-        uses: theos/setup-theos@v1
-        with:
-          sdks: 'iPhoneOS9.3.sdk'
+      - name: Install Theos
+        run: |
+          export THEOS=$HOME/theos
+          CI=1 bash -c "$(curl -fsSL https://raw.githubusercontent.com/theos/theos/master/bin/install-theos)"
 
       - name: Build DEB package
+        env:
+          THEOS: /home/runner/theos
         run: |
           make package FINALPACKAGE=1
 
