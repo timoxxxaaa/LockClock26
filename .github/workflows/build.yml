@@ -26,30 +26,33 @@ jobs:
           unzip -q /tmp/sdks.zip -d /tmp/sdks
           cp -R /tmp/sdks/sdks-master/iPhoneOS9.3.sdk "$THEOS/sdks/"
 
-      - name: Install libplist-utils
+      # 🔥 ГЛАВНЫЙ ШАГ: Жёсткая нормализация файла control
+      - name: Force LF and final newline in control
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libplist-utils
-
-      - name: Normalize line endings
-        run: |
-          echo "=== control files ==="
-          find . -type f -iname "control" -print
-          find . -type f -iname "control" -exec sh -c '
-            for f do
-              perl -pi -e "s/\r\n?/\n/g" "$f"
-              echo "Fixed: $f"
-            done
-          ' sh {} +
-
-          echo "=== plist files ==="
-          find . -type f -iname "*.plist" -print
-          find . -type f -iname "*.plist" -exec sh -c '
-            for f do
-              perl -pi -e "s/\r\n?/\n/g" "$f"
-              echo "Fixed: $f"
-            done
-          ' sh {} +
+          echo "=== Ищем control ==="
+          # Ищем файл control в корне проекта и в layout/DEBIAN
+          CONTROL_FILE=$(find . -maxdepth 2 -type f -name "control" | head -n 1)
+          
+          if [ -z "$CONTROL_FILE" ]; then
+            echo "ОШИБКА: Файл control не найден ни в корне, ни в layout/DEBIAN!"
+            exit 1
+          fi
+          
+          echo "Найден файл: $CONTROL_FILE"
+          
+          # 1. Заменяем CRLF и одиночные CR на LF
+          # 2. Гарантируем, что файл заканчивается ровно одним \n
+          perl -0777 -pi -e 's/\r\n?/\n/g; s/\n*$/\n/' "$CONTROL_FILE"
+          
+          echo "=== Проверка (hexdump последних байт) ==="
+          tail -c 30 "$CONTROL_FILE" | od -c
+          
+          # Дополнительная проверка: если в файле остался \r, скрипт упадёт с ошибкой
+          if grep -q $'\r' "$CONTROL_FILE"; then
+            echo "ОШИБКА: В файле всё ещё остались символы возврата каретки (CR)!"
+            exit 1
+          fi
+          echo "✅ Файл control успешно нормализован (только LF, есть финальный перевод строки)."
 
       - name: Build DEB package
         env:
